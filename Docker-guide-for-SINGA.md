@@ -4,7 +4,7 @@ This guide explains how to set up a development environment for SINGA. A cluster
 2. [Build SINGA with Mesos and Hadoop](#build_mesos)
 3. [Launch stand-alone SINGA](#launch_stand_alone)
 4. [Launch pseudo-distributed SINGA on one node](#launch_pseudo)
-5. [Launch distributed SINGA on multiple nodes](#launch_distributed)
+5. [Launch fully distributed SINGA on multiple nodes](#launch_distributed)
 
 ---
 
@@ -24,7 +24,8 @@ singa/base             latest              XXXX                XXX              
 The result is the image containing a built version of SINGA. 
 
    ![singa/base](http://www.comp.nus.edu.sg/~dinhtta/files/images_base.png)
-*singa/base Docker image, containing library dependencies and SINGA built from source.*
+
+   *Figure 1. singa/base Docker image, containing library dependencies and SINGA built from source.*
 
 --
 
@@ -37,15 +38,54 @@ The result is the image containing a built version of SINGA.
 REPOSITORY             TAG                 IMAGE ID            CREATED             VIRTUAL SIZE
 singa/mesos             latest              XXXX                XXX                 5.01 GB
 ````
-   ![singa/mesos](http://www.comp.nus.edu.sg/~dinhtta/files/images_mesos.png)
-   *singa/mesos Docker image, containing Hadoop and Mesos built on top of SINGA*
+   ![singa/mesos](http://www.comp.nus.edu.sg/~dinhtta/files/images_mesos.png#1)
+   
+   *Figure 2. singa/mesos Docker image, containing Hadoop and Mesos built on top of SINGA. The default namenode address for Hadoop is `node0:9000`*
 
 --
 
 <a name="launch_stand_alone"></a>
 #### Launch stand-alone SINGA
-To launch a container, use `docker run` command. For example, to launch a container named `node0` running SINGA:
+To launch a test environment for a singel-node SINGA training, simply start a container from `singa/base` image. The following starts a container called `XYZ`, then launches a shell in the container: 
+
+````
+# sudo docker run -dt --name XYZ singa/base /usr/bin/supervisord
+# sudo docker exec -it XYZ /bin/bash
+````
+
+   ![](http://www.comp.nus.edu.sg/~dinhtta/files/images_standalone.png#1)
+
+   *Figure 3. Launch SINGA in stand-alone mode: single node training*
+
+Inside the launched container, the SINGA source directory can be found at `/root/incubator-singa`
+
+--
+
+<a name="launch_pseudo"></a>
+#### Launch SINGA on pseudo-distributed mode (single node)
+To simulate a distributed environment on a single node, one can repeat the previous step multiple times, each time giving a different name to the container.  Network connections between these containers are already supported, thus SINGA instances/nodes in these container can readily communicate with each other. 
+
+The previous approach requires the user to start SINGA instances individually at each container. Although there's a bash script for that, we provide a better way. In particular, multiple containers can be started from `singa/mesos` image which already bundles Mesos and Hadoop with SINGA. Using Mesos makes it easy to launch, stop and monitor the distributed execution from a single container.   
 
 ````
 # sudo docker run -dt --name node0 singa/base /usr/bin/supervisord
+# sudo docker run -dt --name node1 singa/base /usr/bin/supervisord
+...
 ````
+   ![](http://www.comp.nus.edu.sg/~dinhtta/files/images_pseudo.png#1)
+   
+   *Figure 3. Launch SINGA in pseudo-distributed mode : multiple SINGA nodes over one single machine*
+
+Figure 3 shows `N+1` containers running concurrently at the local host. Refer to the [Mesos guide](https://github.com/ug93tad/incubator-singa/blob/SINGA-11/tool/mesos/README.md) for details of how to start training with multiple SINGA instances. 
+
+**Important:** the container that assumes the role of Hadoop's namenode (and often Mesos's and Zookeeper's mater node as well) **must** be named `node0`. Otherwise, the user must log in to individual containers and change the Hadoop configuration separately. 
+ 
+--
+
+<a name="launch_distributed"></a>
+#### Launch SINGA on fully distributed mode (multiple nodes)
+Goes here
+
+   ![](http://www.comp.nus.edu.sg/~dinhtta/files/images_full.png#1)
+   
+   *Figure 3. Launch SINGA in fully distributed mode: multiple SINGA nodes over multiple machines*
