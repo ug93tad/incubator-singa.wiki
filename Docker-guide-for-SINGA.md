@@ -65,7 +65,7 @@ Inside the launched container, the SINGA source directory can be found at `/root
 #### Launch SINGA on pseudo-distributed mode (single node)
 To simulate a distributed environment on a single node, one can repeat the previous step multiple times, each time giving a different name to the container.  Network connections between these containers are already supported, thus SINGA instances/nodes in these container can readily communicate with each other. 
 
-The previous approach requires the user to start SINGA instances individually at each container. Although there's a bash script for that, we provide a better way. In particular, multiple containers can be started from `singa/mesos` image which already bundles Mesos and Hadoop with SINGA. Using Mesos makes it easy to launch, stop and monitor the distributed execution from a single container.   
+The previous approach requires the user to start SINGA instances individually at each container. Although there's a bash script for that, we provide a better way. In particular, multiple containers can be started from `singa/mesos` image which already bundles Mesos and Hadoop with SINGA. Using Mesos makes it easy to launch, stop and monitor the distributed execution from a single container.  Figure 4 shows `N+1` containers running concurrently at the local host. 
 
 ````
 # sudo docker run -dt --name node0 singa/base /usr/bin/supervisord
@@ -74,9 +74,10 @@ The previous approach requires the user to start SINGA instances individually at
 ````
    ![](http://www.comp.nus.edu.sg/~dinhtta/files/images_pseudo.png#1)
    
-   *Figure 3. Launch SINGA in pseudo-distributed mode : multiple SINGA nodes over one single machine*
+   *Figure 4. Launch SINGA in pseudo-distributed mode : multiple SINGA nodes over one single machine*
 
-Figure 3 shows `N+1` containers running concurrently at the local host. Refer to the [Mesos guide](https://github.com/ug93tad/incubator-singa/blob/SINGA-11/tool/mesos/README.md) for details of how to start training with multiple SINGA instances. 
+**Starting SINGA distributed training***
+Refer to the [Mesos guide](https://github.com/ug93tad/incubator-singa/blob/SINGA-11/tool/mesos/README.md) for details of how to start training with multiple SINGA instances. 
 
 **Important:** the container that assumes the role of Hadoop's namenode (and often Mesos's and Zookeeper's mater node as well) **must** be named `node0`. Otherwise, the user must log in to individual containers and change the Hadoop configuration separately. 
  
@@ -84,8 +85,36 @@ Figure 3 shows `N+1` containers running concurrently at the local host. Refer to
 
 <a name="launch_distributed"></a>
 #### Launch SINGA on fully distributed mode (multiple nodes)
-Goes here
+The previous section has explained how to start a distributed environment on a single node, but running many containers on one node does not scale. When there are multiple physical hosts available, it is better to distribute the containers over them. 
+
+The only extra requirement for the fully distributed mode, as compared with the pseudo distributed mode, is that the containers from different hosts are able to transparently communicate with each other. In the pseudo distributed mode, the local docker engine takes care of such communication. Here, we rely on [Weave](http://weave.works/guides/weave-docker-ubuntu-simple.html) to make the communication transparent. The resulting architecture is shown below.  
 
    ![](http://www.comp.nus.edu.sg/~dinhtta/files/images_full.png#1)
    
-   *Figure 3. Launch SINGA in fully distributed mode: multiple SINGA nodes over multiple machines*
+   *Figure 5. Launch SINGA in fully distributed mode: multiple SINGA nodes over multiple machines*
+
+**Install Weave at all hosts**
+```
+# curl -L git.io/weave -o /usr/local/bin/weave
+# chmod a+x /usr/local/bin/weave
+```
+
+**Starting Weave**
+
+Suppose `node0` will be launched at host with IP `111.222.111.222`.
+
+* At host `111.222.111.222`:
+````
+# weave launch
+````
+* At other hosts:
+````
+# weave launch 111.222.111.222
+````
+
+**Starting container**
+
+The user logs in to each host and starts the container. Note that container acting as the head node of the cluster must be named `node0` (and be running at the host with IP `111.222.111.222`, for example). 
+
+**Starting SINGA distributed training***
+Refer to the [Mesos guide](https://github.com/ug93tad/incubator-singa/blob/SINGA-11/tool/mesos/README.md) for details of how to start training with multiple SINGA instances. 
