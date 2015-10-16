@@ -76,7 +76,8 @@ The previous approach requires the user to start SINGA instances individually at
    
    *Figure 4. Launch SINGA in pseudo-distributed mode : multiple SINGA nodes over one single machine*
 
-**Starting SINGA distributed training***
+**Starting SINGA distributed training**
+
 Refer to the [Mesos guide](https://github.com/ug93tad/incubator-singa/blob/SINGA-11/tool/mesos/README.md) for details of how to start training with multiple SINGA instances. 
 
 **Important:** the container that assumes the role of Hadoop's namenode (and often Mesos's and Zookeeper's mater node as well) **must** be named `node0`. Otherwise, the user must log in to individual containers and change the Hadoop configuration separately. 
@@ -112,9 +113,10 @@ Suppose `node0` will be launched at host with IP `111.222.111.222`.
 # weave launch 111.222.111.222
 ````
 
-**Starting container**
+**Starting containers**
 
 The user logs in to each host and starts the container. Note that container acting as the head node of the cluster must be named `node0` (and be running at the host with IP `111.222.111.222`, for example). 
 
-**Starting SINGA distributed training***
+**Starting SINGA distributed training**
+
 Refer to the [Mesos guide](https://github.com/ug93tad/incubator-singa/blob/SINGA-11/tool/mesos/README.md) for details of how to start training with multiple SINGA instances. 
