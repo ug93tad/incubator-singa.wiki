@@ -8,7 +8,7 @@ This guide explains how to set up a development environment for SINGA. A cluster
 
 ---
 
-<a href="build_base"></a>
+<a name="build_base"></a>
 #### Build SINGA base image
  
 ````
@@ -26,7 +26,9 @@ The result is the image containing a built version of SINGA.
    ![singa/base](http://www.comp.nus.edu.sg/~dinhtta/files/images_base.png)
 *singa/base Docker image, containing library dependencies and SINGA built from source.*
 
-<a href="build_mesos"></a>
+--
+
+<a name="build_mesos"></a>
 #### Build SINGA with Mesos and Hadoop
 ````
 # cd incubator-singa/docker/mesos
@@ -38,6 +40,10 @@ singa/mesos             latest              XXXX                XXX             
    ![singa/mesos](http://www.comp.nus.edu.sg/~dinhtta/files/images_mesos.png)
    *singa/mesos Docker image, containing Hadoop and Mesos built on top of SINGA*
 
+--
+
+<a name="launch_stand_alone"></a>
+#### Launch stand-alone SINGA
 To launch a container, use `docker run` command. For example, to launch a container named `node0` running SINGA:
 
 ````
