@@ -1,6 +1,6 @@
 This guide explains how to make use of HDFS as the data store for SINGA jobs. 
 
-1. Quick start using Docker
+1. <a href="#quickstart">Quick start using Docker</a>
 2. Setup HDFS
 3. Examples    
   a. CIFAR10
@@ -8,7 +8,7 @@ This guide explains how to make use of HDFS as the data store for SINGA jobs.
 
 --
 
-## Quick start using Docker
+## Quick start using Docker <a name="#quickstart"></a>
 
 We provide a Docker container built on top of `singa/mesos` (see the <a href="http://singa.incubator.apache.org/docs/docker.html">guide on building SINGA on Docker</a>). 
 
@@ -24,7 +24,7 @@ Once built, the container image `singa/hdfs` contains the installation of HDFS C
 
 In the following, we assume the HDFS setup with `node0` being the namenode, and `nodei (i>0)` being the datanodes. 
 
-## Setup HDFS
+## Setup HDFS <a name="#hdfs"></a>
 There are at least 2 C/C++ client libraries for interacting with HDFS. One is from Hadoop (`libhdfs`), which is a <a href="https://wiki.apache.org/hadoop/LibHDFS">JNI-based library</a>, meaning that communication will go through JVM. The other is `libhdfs3` which is a <a href="https://github.com/PivotalRD/libhdfs3">native C++ library developed by Pivotal</a>, in which the client communicate directly with HDFS via RPC. The current implementation uses the second one. 
 
   1. Install `libhdfs3`: follow the <a href="https://github.com/PivotalRD/libhdfs3#installation">official guide</a>. 
