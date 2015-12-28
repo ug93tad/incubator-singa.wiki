@@ -52,14 +52,14 @@ We explain how to run CIFAR10 and MNIST examples. Before training, the data must
 ### CIFAR10
 1. Upload the data to HDFS (done at any of the HDFS nodes)
   1. Change `job.conf` to use HDFS: in `examples/cifar10/job.conf`, set `backend` property to `hdfsfile`
-  2. Create and upload data:
+  2. Create and upload data: 
 
     ```
     cd examples/cifar10
     cp Makefile.example Makefile
     make create
-    make compile
-    ./create_data.bin cifar-10-batches-bin hdfs://node0:9000/examples/cifar10
+    hadoop dfs -mkdir /examples/cifar10
+    hadoop dfs -copyFromLocal cifar-10-batches-bin /examples/cifar10/
     ```
     If successful, the files should be seen in HDFS via `hadoop dfs -ls /examples/cifar10`
 
